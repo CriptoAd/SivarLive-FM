@@ -20,7 +20,7 @@
             flex-direction: column;
             align-items: center;
             margin: 0;
-            padding-top: 75px; /* Espacio para que la barra superior fija no tape el reproductor */
+            padding-top: 75px; /* Espacio para la barra superior fija */
             color: var(--white);
             min-height: 100vh;
             box-sizing: border-box;
@@ -65,7 +65,7 @@
         }
         
         .brand-name span {
-            color: var(--text-main); /* Resalta 'FM' o parte del texto en rosado */
+            color: var(--text-main); 
         }
 
         /* Buscador */
@@ -108,6 +108,7 @@
             text-align: left;
             padding: 20px;
             margin-top: 10px;
+            flex-shrink: 0; /* Evita que el reproductor se encoja */
         }
 
         /* Imagen del Logo (Estilo portada de disco) */
@@ -281,9 +282,10 @@
 </head>
 <body>
 
+<!-- Barra Superior con Logo, Nombre y Buscador -->
 <div class="top-navbar">
     <div class="brand-container">
-        <img src="https://qu.ax/de2ZJ.png" alt="Logo" class="navbar-logo">
+        <img src="https://qu.ax/3gmvu.png" alt="Logo" class="navbar-logo">
         <span class="brand-name">SivarLive <span>FM</span></span>
     </div>
     <div class="search-container">
@@ -292,6 +294,7 @@
     </div>
 </div>
 
+<!-- Reproductor Principal -->
 <div class="player-card" id="mainContainer">
     <div class="album-art" id="playerLogo"></div>
 
@@ -325,32 +328,47 @@
     <audio id="radioAudio"></audio>
 </div>
 
+<!-- Lista de Emisoras -->
 <div class="station-list-container">
     <div class="list-title">Estaciones disponibles</div>
     <div id="listOfStations"></div>
 </div>
 
 <script>
-    // Datos de tus emisoras
+    // Banco de datos completo con tus 32 emisoras
     const stations = [
-        {
-            name: "Scan",
-            freq: "96.1 FM",
-            logo: "https://qu.ax/86vuJ.jpg",
-            url: "https://scan.watahosting.com/radio/8022/stream/1/"
-        },
-        {
-            name: "YXY",
-            freq: "105.7 FM",
-            logo: "https://qu.ax/MMjIv.jpg",
-            url: "https://yxy.watahosting.com/radio/8020/stream/1/"
-        },
-        {
-            name: "ABC",
-            freq: "100.1 FM",
-            logo: "https://qu.ax/Gchwz.jpg",
-            url: "https://streaming.rcs.com.sv/proxy/abc/stream"
-        }
+        { name: "Scan", freq: "96.1 FM", logo: "https://qu.ax/86vuJ.jpg", url: "https://scan.watahosting.com/radio/8022/stream/1/" },
+        { name: "YXY", freq: "105.7 FM", logo: "https://qu.ax/MMjIv.jpg", url: "https://yxy.watahosting.com/radio/8020/stream/1/" },
+        { name: "ABC", freq: "100.1 FM", logo: "https://qu.ax/Gchwz.jpg", url: "https://streaming.rcs.com.sv/proxy/abc/stream" },
+        { name: "Radio Bautista", freq: "89.7 FM", logo: "https://qu.ax/YY69p.jpg", url: "https://s2.radio.co/s3a7dc3d82/listen" },
+        { name: "Radio La Chevere", freq: "100.9 FM", logo: "https://qu.ax/S47Ld.jpg", url: "https://streaming.rcs.com.sv/proxy/chevere/stream" },
+        { name: "Fiesta", freq: "104.9 FM", logo: "https://qu.ax/vK4Ev.jpg", url: "https://sp4.colombiatelecom.com.co/8026/stream" },
+        { name: "POP", freq: "98.9 FM", logo: "https://qu.ax/7WyXV.png", url: "https://mejor.watahosting.com/radio/8024/radio.mp3" },
+        { name: "Cool 89.3", freq: "89.3 FM", logo: "https://qu.ax/CT12L.jpg", url: "https://media.dominiocreativo.com:8011/coolfm" },
+        { name: "Ranchera", freq: "106.5 FM", logo: "https://qu.ax/PTxWL.jpg", url: "https://sp4.colombiatelecom.com.co:10988/stream" },
+        { name: "VOX", freq: "94.5 FM", logo: "https://qu.ax/OOUY6.jpg", url: "https://cast3.asurahosting.com/proxy/gabriel/stream" },
+        { name: "EXA", freq: "91.3 FM", logo: "https://qu.ax/gNqWx.jpg", url: "https://exa.watahosting.com/radio/8028/stream/1/" },
+        { name: "El Salvador", freq: "96.9 FM", logo: "https://qu.ax/Y3Tgh.jpg", url: "https://streamingcwsradio30.com/8156/stream/1/" },
+        { name: "Que Buena", freq: "88.9 FM", logo: "https://qu.ax/lK1vk.jpg", url: "https://cast3.my-control-panel.com/proxy/gabriel4/stream" },
+        { name: "La Pantera", freq: "98.1 FM", logo: "https://qu.ax/4IjAn.jpg", url: "https://stream.giostreaming.app:8084/stream" },
+        { name: "Radio Verdad", freq: "95.7 FM", logo: "https://qu.ax/OUsyk.jpg", url: "https://streaming.webmovilapp.com/8168/stream/1/" },
+        { name: "Femenina", freq: "102.5 FM", logo: "https://qu.ax/S6anc.jpg", url: "https://sp4.colombiatelecom.com.co/8028/stream" },
+        { name: "Laser", freq: "92.9 FM", logo: "https://qu.ax/F4CVB.jpg", url: "https://sp4.colombiatelecom.com.co:10990/stream" },
+        { name: "Restauración", freq: "100.5 FM", logo: "https://qu.ax/jA555.jpg", url: "https://ssl.rockhost.com/proxy/restauracion?mp=/mp3_64" },
+        { name: "Plus", freq: "101.3 FM", logo: "https://qu.ax/mtkBV.jpg", url: "https://media.dominiocreativo.com:9006/stream/1/" },
+        { name: "Globo", freq: "93.3 FM", logo: "https://qu.ax/YPI0Y.jpg", url: "https://globo.watahosting.com/radio/8026/stream/1/" },
+        { name: "Astral", freq: "102.9 FM", logo: "https://qu.ax/i4LaQ.jpg", url: "https://streaming.rcs.com.sv/proxy/astral/stream" },
+        { name: "El Camino", freq: "106.1 FM", logo: "https://qu.ax/w7PIs.jpg", url: "https://www.streamingcp.com:2000/stream/elcaminofm/;" },
+        { name: "Fuego", freq: "107.7 FM", logo: "https://qu.ax/mX4pI.jpg", url: "https://mgvfuego-ioriver-cdn.encoders.immergo.tv/0/streamPlaylist.m3u8" },
+        { name: "DOREMIX", freq: "92.5 FM", logo: "https://qu.ax/0F87I.jpg", url: "https://media.dominiocreativo.com:8056/doremix" },
+        { name: "Radio Maria", freq: "107.3 FM", logo: "https://qu.ax/XQEvM.jpg", url: "https://dreamsiteradiocp2.com/proxy/rmelsalvador2?mp=/stream/1/" },
+        { name: "Cuscatlan", freq: "98.5 FM", logo: "https://qu.ax/Ya8gM.jpg", url: "https://icecasthd.net/proxy/cadenacuscatlan/stream" },
+        { name: "RX", freq: "99.7 FM", logo: "https://qu.ax/mWhbo.jpg", url: "https://media.dominiocreativo.com:8010/radiorx" },
+        { name: "Vive", freq: "102.1 FM", logo: "https://qu.ax/aWEr7.jpg", url: "https://radio02.com:7082/stream/1/" },
+        { name: "Radio el Mundo", freq: "93.7 FM", logo: "https://qu.ax/bIew9.jpg", url: "https://streaming.mundoclasicaupa.com:8001/radioelmundo" },
+        { name: "Mesías", freq: "99.3 FM", logo: "https://qu.ax/2duXM.jpg", url: "https://stream.miradio.in/proxy/mesias/stream/1/" },
+        { name: "La Urbana", freq: "94.9 FM", logo: "https://qu.ax/erhEb.jpg", url: "https://streaming.rcs.com.sv/proxy/urbana/stream" },
+        { name: "La Guapa", freq: "99.7 FM", logo: "https://qu.ax/bHoz7.webp", url: "https://streaming.rcs.com.sv/proxy/guapa/stream" }
     ];
 
     let currentIndex = 0;
@@ -364,13 +382,11 @@
     const listOfStations = document.getElementById('listOfStations');
     const searchInput = document.getElementById('stationSearch');
 
-    // Inicializar la app
     function initApp() {
         buildStationList(stations);
         loadStation(0, false); 
     }
 
-    // Construye la lista en base a un array
     function buildStationList(stationsToRender) {
         listOfStations.innerHTML = "";
         
@@ -400,16 +416,15 @@
         });
     }
 
-    // Función del Buscador
     function filterStations() {
         const searchTerm = searchInput.value.toLowerCase().trim();
         const filtered = stations.filter(station => 
-            station.name.toLowerCase().includes(searchTerm)
+            station.name.toLowerCase().includes(searchTerm) || 
+            station.freq.toLowerCase().includes(searchTerm)
         );
         buildStationList(filtered);
     }
 
-    // Carga una emisora en el reproductor
     function loadStation(index, autoPlay = true) {
         document.getElementById(`station-${currentIndex}`)?.classList.remove('active');
         
