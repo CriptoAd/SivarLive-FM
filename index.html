@@ -108,7 +108,7 @@
             text-align: left;
             padding: 20px;
             margin-top: 10px;
-            flex-shrink: 0; /* Evita que el reproductor se encoja */
+            flex-shrink: 0;
         }
 
         /* Imagen del Logo (Estilo portada de disco) */
@@ -272,7 +272,6 @@
             text-transform: uppercase;
         }
 
-        /* Mensaje si la búsqueda no arroja resultados */
         .no-results {
             padding: 20px 25px;
             color: #666;
@@ -325,7 +324,7 @@
         </button>
     </div>
 
-    <audio id="radioAudio"></audio>
+    <audio id="radioAudio" crossorigin="anonymous"></audio>
 </div>
 
 <!-- Lista de Emisoras -->
@@ -335,7 +334,7 @@
 </div>
 
 <script>
-    // Banco de datos completo con tus 32 emisoras
+    // Banco de datos de las emisoras
     const stations = [
         { name: "Scan", freq: "96.1 FM", logo: "https://qu.ax/86vuJ.jpg", url: "https://scan.watahosting.com/radio/8022/stream/1/" },
         { name: "YXY", freq: "105.7 FM", logo: "https://qu.ax/MMjIv.jpg", url: "https://yxy.watahosting.com/radio/8020/stream/1/" },
@@ -385,6 +384,7 @@
     function initApp() {
         buildStationList(stations);
         loadStation(0, false); 
+        setupMediaSessionHandlers(); // Configurar botones físicos/notificación
     }
 
     function buildStationList(stationsToRender) {
@@ -440,6 +440,8 @@
         audio.src = station.url;
         audio.load();
 
+        updateMediaSession(station); // Envía los datos al sistema del teléfono
+
         if (autoPlay) {
             playRadio();
         } else {
@@ -456,7 +458,12 @@
     }
 
     function playRadio() {
-        audio.play().catch(e => console.log("Error de reproducción:", e));
+        audio.play().then(() => {
+            if ('mediaSession' in navigator) {
+                navigator.mediaSession.playbackState = "playing";
+            }
+        }).catch(e => console.log("Error de reproducción:", e));
+        
         playIcon.classList.remove('fa-play');
         playIcon.classList.add('fa-pause');
         container.classList.add('playing');
@@ -464,6 +471,9 @@
 
     function pauseRadio() {
         audio.pause();
+        if ('mediaSession' in navigator) {
+            navigator.mediaSession.playbackState = "paused";
+        }
         playIcon.classList.remove('fa-pause');
         playIcon.classList.add('fa-play');
         container.classList.remove('playing');
@@ -479,6 +489,29 @@
         let prevIndex = currentIndex - 1;
         if (prevIndex < 0) prevIndex = stations.length - 1;
         loadStation(prevIndex, true);
+    }
+
+    // --- NUEVAS FUNCIONES PARA LA NOTIFICACIÓN MULTIMEDIA ---
+    function updateMediaSession(station) {
+        if ('mediaSession' in navigator) {
+            navigator.mediaSession.metadata = new MediaMetadata({
+                title: station.name,
+                artist: station.freq,
+                album: "SivarLive FM",
+                artwork: [
+                    { src: station.logo, sizes: '512x512', type: 'image/jpeg' }
+                ]
+            });
+        }
+    }
+
+    function setupMediaSessionHandlers() {
+        if ('mediaSession' in navigator) {
+            navigator.mediaSession.setActionHandler('play', playRadio);
+            navigator.mediaSession.setActionHandler('pause', pauseRadio);
+            navigator.mediaSession.setActionHandler('previoustrack', prevStation);
+            navigator.mediaSession.setActionHandler('nexttrack', nextStation);
+        }
     }
 
     audio.addEventListener('error', function() {
