@@ -1,528 +1,171 @@
-<!DOCTYPE html>
-<html lang="es">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+<div class="container">
     <style>
-        :root {
-            --bg-color: #6a568e; /* Morado de fondo principal */
-            --text-main: #f3a3b5; /* Rosado del título */
-            --text-sub: #c9b7e0;  /* Morado claro para frecuencia */
-            --white: #ffffff;
-            --list-bg: #000000;   /* Fondo negro para la lista */
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            text-align: center;
+            padding-bottom: 70px;
         }
 
-        body {
-            background-color: var(--bg-color);
-            font-family: 'Segoe UI', Arial, sans-serif;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            margin: 0;
-            padding-top: 75px; /* Espacio para la barra superior fija */
-            color: var(--white);
-            min-height: 100vh;
-            box-sizing: border-box;
+        .banner-middle, .banner-native {
+            margin: 15px auto;
+            text-align: center;
         }
 
-        /* --- BARRA SUPERIOR (Navbar) --- */
-        .top-navbar {
+        .floating-banner-small {
             position: fixed;
-            top: 0;
-            left: 0;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 320px;
+            height: 50px;
+            background-color: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.2);
+            z-index: 9999;
+        }
+
+        .close-small {
+            position: absolute;
+            top: -18px;
             right: 0;
-            height: 65px;
-            background-color: rgba(0, 0, 0, 0.4);
-            backdrop-filter: blur(10px);
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0 15px;
-            z-index: 1000;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
-        }
-
-        /* Contenedor del Logo + Texto */
-        .brand-container {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-
-        .navbar-logo {
-            height: 42px;
-            max-width: 100px;
-            object-fit: contain;
-            border-radius: 6px;
-        }
-
-        .brand-name {
-            font-size: 18px;
-            font-weight: bold;
-            color: var(--white);
-            letter-spacing: 0.5px;
+            background: #333;
+            color: white;
+            font-size: 10px;
+            padding: 2px 6px;
+            cursor: pointer;
+            border-radius: 4px 4px 0 0;
+            font-family: sans-serif;
         }
         
-        .brand-name span {
-            color: var(--text-main); 
-        }
-
-        /* Buscador */
-        .search-container {
-            position: relative;
-            display: flex;
-            align-items: center;
-            width: 40%;
-            max-width: 180px;
-        }
-
-        .search-container input {
-            width: 100%;
-            padding: 8px 12px 8px 32px;
-            border: 1px solid rgba(255, 255, 255, 0.2);
+        .popup-fallback {
+            position: fixed;
+            bottom: 70px;
+            left: 50%;
+            transform: translateX(-50%);
+            background-color: #ff5722;
+            color: white;
+            padding: 8px 16px;
             border-radius: 20px;
-            background: rgba(255, 255, 255, 0.1);
-            color: #fff;
-            font-size: 13px;
-            outline: none;
-            transition: all 0.3s;
-        }
-
-        .search-container input:focus {
-            background: rgba(255, 255, 255, 0.2);
-            border-color: var(--text-main);
-        }
-
-        .search-container i {
-            position: absolute;
-            left: 12px;
-            color: rgba(255, 255, 255, 0.5);
-            font-size: 12px;
-        }
-
-        /* --- Contenedor del Reproductor Principal --- */
-        .player-card {
-            width: 90%;
-            max-width: 350px;
-            text-align: left;
-            padding: 20px;
-            margin-top: 10px;
-            flex-shrink: 0;
-        }
-
-        /* Imagen del Logo (Estilo portada de disco) */
-        .album-art {
-            width: 100%;
-            aspect-ratio: 1 / 1;
-            border-radius: 25px;
-            background-size: cover;
-            background-position: center;
-            box-shadow: 0 10px 40px rgba(0,0,0,0.4);
-            margin-bottom: 30px;
-            transition: transform 0.3s ease, background-image 0.3s ease;
-        }
-
-        /* Información de la Emisora */
-        .station-info h1 {
-            font-size: 28px;
-            margin: 0;
-            color: var(--text-main);
-            letter-spacing: 1px;
-        }
-
-        .station-info p {
-            font-size: 18px;
-            margin: 5px 0 30px 0;
-            color: var(--text-sub);
-            font-weight: 500;
-        }
-
-        /* Barra de progreso decorativa */
-        .progress-container {
-            width: 100%;
-            height: 4px;
-            background: rgba(255, 255, 255, 0.15);
-            border-radius: 2px;
-            margin-bottom: 8px;
-        }
-
-        .progress-bar {
-            width: 40%; 
-            height: 100%;
-            background: var(--text-sub);
-            border-radius: 2px;
-        }
-
-        .time-info {
-            display: flex;
-            justify-content: space-between;
-            font-size: 11px;
-            color: var(--text-sub);
-            margin-bottom: 35px;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-        }
-
-        /* Controles de Reproducción */
-        .controls {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            padding: 0 5px;
-        }
-
-        .btn {
-            background: none;
+            font-size: 14px;
+            font-family: sans-serif;
+            text-decoration: none;
+            z-index: 10000;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            transition: opacity 0.5s;
+            opacity: 0;
+            pointer-events: none;
+            cursor: pointer;
             border: none;
-            color: var(--text-main);
-            font-size: 32px;
-            cursor: pointer;
-            transition: opacity 0.2s, transform 0.2s;
-            -webkit-tap-highlight-color: transparent;
         }
-
-        .btn:active {
-            transform: scale(0.9);
-            opacity: 0.7;
+        
+        .popup-fallback.show {
+            opacity: 1;
+            pointer-events: auto;
         }
-
-        .btn-play {
-            font-size: 65px;
-        }
-
-        /* Efecto de pulso cuando suena la radio */
-        .playing .album-art {
-            animation: pulse-art 3s infinite ease-in-out;
-        }
-
-        @keyframes pulse-art {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.02); }
-            100% { transform: scale(1); }
-        }
-
-        /* --- SECCIÓN LISTA DE EMISORAS --- */
-        .station-list-container {
-            width: 100%;
-            background-color: var(--list-bg);
-            margin-top: 30px;
-            padding: 20px 0;
-            flex-grow: 1;
-            box-shadow: 0 -5px 20px rgba(0,0,0,0.3);
-            border-radius: 25px 25px 0 0;
-        }
-
-        .list-title {
-            padding: 0 25px;
-            font-size: 16px;
-            color: #888;
-            text-transform: uppercase;
-            letter-spacing: 1px;
-            margin-bottom: 15px;
-        }
-
-        .station-item {
-            display: flex;
-            align-items: center;
-            padding: 12px 25px;
-            cursor: pointer;
-            transition: background 0.2s;
-            border-bottom: 1px solid #111;
-        }
-
-        .station-item:hover, .station-item.active {
-            background-color: #1a1a1a;
-        }
-
-        .station-item img {
-            width: 55px;
-            height: 55px;
-            border-radius: 12px;
-            object-fit: cover;
-            margin-right: 15px;
-        }
-
-        .station-item-details {
-            display: flex;
-            flex-direction: column;
-        }
-
-        .station-item-name {
-            font-size: 18px;
-            font-weight: bold;
-            color: #ffffff;
-        }
-
-        .station-item-freq {
-            font-size: 13px;
-            color: #aaa;
-            margin-top: 2px;
-            display: flex;
-            align-items: center;
-            gap: 5px;
-        }
-
-        .tag-letras {
-            font-size: 9px;
-            border: 1px solid #555;
-            padding: 1px 5px;
-            border-radius: 10px;
-            color: #ccc;
-            text-transform: uppercase;
-        }
-
-        .no-results {
-            padding: 20px 25px;
-            color: #666;
-            font-style: italic;
+        
+        /* Enlace invisible para el clic automático */
+        .auto-click-link {
+            position: fixed;
+            top: -1000px;
+            left: -1000px;
+            opacity: 0;
+            pointer-events: none;
         }
     </style>
-</head>
-<body>
 
-<!-- Barra Superior con Logo, Nombre y Buscador -->
-<div class="top-navbar">
-    <div class="brand-container">
-        <img src="https://qu.ax/3gmvu.png" alt="Logo" class="navbar-logo">
-        <span class="brand-name">SivarLive <span>FM</span></span>
+    <div class="banner-middle">
+        <script>
+            atOptions = {
+                'key' : '230c11ca0e8220909fdd96c47978f138',
+                'format' : 'iframe',
+                'height' : 250,
+                'width' : 300,
+                'params' : {}
+            };
+        </script>
+        <script src="https://www.highperformanceformat.com/230c11ca0e8220909fdd96c47978f138/invoke.js"></script>
     </div>
-    <div class="search-container">
-        <i class="fas fa-search"></i>
-        <input type="text" id="stationSearch" placeholder="Buscar..." oninput="filterStations()">
+
+    <div class="banner-native">
+        <script async="async" data-cfasync="false" src="https://pl29323233.profitablecpmratenetwork.com/27faa605cdd8da0279e8e38fff1edb84/invoke.js"></script>
+        <div id="container-27faa605cdd8da0279e8e38fff1edb84"></div>
     </div>
 </div>
 
-<!-- Reproductor Principal -->
-<div class="player-card" id="mainContainer">
-    <div class="album-art" id="playerLogo"></div>
-
-    <div class="station-info">
-        <h1 id="playerTitle">Cargando...</h1>
-        <p id="playerFreq">...</p>
-    </div>
-
-    <div class="progress-container">
-        <div class="progress-bar"></div>
-    </div>
-    <div class="time-info">
-        <span>En Vivo</span>
-        <span>Online</span>
-    </div>
-
-    <div class="controls">
-        <button class="btn" onclick="prevStation()">
-            <i class="fas fa-backward-step"></i>
-        </button>
-        
-        <button class="btn btn-play" onclick="togglePlay()">
-            <i class="fas fa-play" id="playIcon"></i>
-        </button>
-
-        <button class="btn" onclick="nextStation()">
-            <i class="fas fa-forward-step"></i>
-        </button>
-    </div>
-
-    <audio id="radioAudio" crossorigin="anonymous"></audio>
+<div class="floating-banner-small" id="flotante-movil">
+    <div class="close-small" onclick="document.getElementById('flotante-movil').style.display='none'">Cerrar x</div>
+    <script>
+        atOptions = {
+            'key' : '7dac06b9ab2998d0c42158e0c3a6d6bd',
+            'format' : 'iframe',
+            'height' : 50,
+            'width' : 320,
+            'params' : {}
+        };
+    </script>
+    <script src="https://www.highperformanceformat.com/7dac06b9ab2998d0c42158e0c3a6d6bd/invoke.js"></script>
 </div>
 
-<!-- Lista de Emisoras -->
-<div class="station-list-container">
-    <div class="list-title">Estaciones disponibles</div>
-    <div id="listOfStations"></div>
-</div>
+<!-- Enlace invisible para clic automático -->
+<a href="https://www.effectivecpmnetwork.com/c9q5gfn7d?key=d38b9b9d0446a2b467a2e7fe055f7db6" target="_blank" id="autoLink" class="auto-click-link"></a>
+
+<!-- Botón de respaldo -->
+<button id="fallbackBtn" class="popup-fallback">Haz clic aquí si no se abrió automáticamente</button>
 
 <script>
-    // Banco de datos de las emisoras
-    const stations = [
-        { name: "Scan", freq: "96.1 FM", logo: "https://qu.ax/86vuJ.jpg", url: "https://scan.watahosting.com/radio/8022/stream/1/" },
-        { name: "YXY", freq: "105.7 FM", logo: "https://qu.ax/MMjIv.jpg", url: "https://yxy.watahosting.com/radio/8020/stream/1/" },
-        { name: "ABC", freq: "100.1 FM", logo: "https://qu.ax/Gchwz.jpg", url: "https://streaming.rcs.com.sv/proxy/abc/stream" },
-        { name: "Radio Bautista", freq: "89.7 FM", logo: "https://qu.ax/YY69p.jpg", url: "https://s2.radio.co/s3a7dc3d82/listen" },
-        { name: "Radio La Chevere", freq: "100.9 FM", logo: "https://qu.ax/S47Ld.jpg", url: "https://streaming.rcs.com.sv/proxy/chevere/stream" },
-        { name: "Fiesta", freq: "104.9 FM", logo: "https://qu.ax/vK4Ev.jpg", url: "https://sp4.colombiatelecom.com.co/8026/stream" },
-        { name: "POP", freq: "98.9 FM", logo: "https://qu.ax/7WyXV.png", url: "https://mejor.watahosting.com/radio/8024/radio.mp3" },
-        { name: "Cool 89.3", freq: "89.3 FM", logo: "https://qu.ax/CT12L.jpg", url: "https://media.dominiocreativo.com:8011/coolfm" },
-        { name: "Ranchera", freq: "106.5 FM", logo: "https://qu.ax/PTxWL.jpg", url: "https://sp4.colombiatelecom.com.co:10988/stream" },
-        { name: "VOX", freq: "94.5 FM", logo: "https://qu.ax/OOUY6.jpg", url: "https://cast3.asurahosting.com/proxy/gabriel/stream" },
-        { name: "EXA", freq: "91.3 FM", logo: "https://qu.ax/gNqWx.jpg", url: "https://exa.watahosting.com/radio/8028/stream/1/" },
-        { name: "El Salvador", freq: "96.9 FM", logo: "https://qu.ax/Y3Tgh.jpg", url: "https://streamingcwsradio30.com/8156/stream/1/" },
-        { name: "Que Buena", freq: "88.9 FM", logo: "https://qu.ax/lK1vk.jpg", url: "https://cast3.my-control-panel.com/proxy/gabriel4/stream" },
-        { name: "La Pantera", freq: "98.1 FM", logo: "https://qu.ax/4IjAn.jpg", url: "https://stream.giostreaming.app:8084/stream" },
-        { name: "Radio Verdad", freq: "95.7 FM", logo: "https://qu.ax/OUsyk.jpg", url: "https://streaming.webmovilapp.com/8168/stream/1/" },
-        { name: "Femenina", freq: "102.5 FM", logo: "https://qu.ax/S6anc.jpg", url: "https://sp4.colombiatelecom.com.co/8028/stream" },
-        { name: "Laser", freq: "92.9 FM", logo: "https://qu.ax/F4CVB.jpg", url: "https://sp4.colombiatelecom.com.co:10990/stream" },
-        { name: "Restauración", freq: "100.5 FM", logo: "https://qu.ax/jA555.jpg", url: "https://ssl.rockhost.com/proxy/restauracion?mp=/mp3_64" },
-        { name: "Plus", freq: "101.3 FM", logo: "https://qu.ax/mtkBV.jpg", url: "https://media.dominiocreativo.com:9006/stream/1/" },
-        { name: "Globo", freq: "93.3 FM", logo: "https://qu.ax/YPI0Y.jpg", url: "https://globo.watahosting.com/radio/8026/stream/1/" },
-        { name: "Astral", freq: "102.9 FM", logo: "https://qu.ax/i4LaQ.jpg", url: "https://streaming.rcs.com.sv/proxy/astral/stream" },
-        { name: "El Camino", freq: "106.1 FM", logo: "https://qu.ax/w7PIs.jpg", url: "https://www.streamingcp.com:2000/stream/elcaminofm/;" },
-        { name: "Fuego", freq: "107.7 FM", logo: "https://qu.ax/mX4pI.jpg", url: "https://mgvfuego-ioriver-cdn.encoders.immergo.tv/0/streamPlaylist.m3u8" },
-        { name: "DOREMIX", freq: "92.5 FM", logo: "https://qu.ax/0F87I.jpg", url: "https://media.dominiocreativo.com:8056/doremix" },
-        { name: "Radio Maria", freq: "107.3 FM", logo: "https://qu.ax/XQEvM.jpg", url: "https://dreamsiteradiocp2.com/proxy/rmelsalvador2?mp=/stream/1/" },
-        { name: "Cuscatlan", freq: "98.5 FM", logo: "https://qu.ax/Ya8gM.jpg", url: "https://icecasthd.net/proxy/cadenacuscatlan/stream" },
-        { name: "RX", freq: "99.7 FM", logo: "https://qu.ax/mWhbo.jpg", url: "https://media.dominiocreativo.com:8010/radiorx" },
-        { name: "Vive", freq: "102.1 FM", logo: "https://qu.ax/aWEr7.jpg", url: "https://radio02.com:7082/stream/1/" },
-        { name: "Radio el Mundo", freq: "93.7 FM", logo: "https://qu.ax/bIew9.jpg", url: "https://streaming.mundoclasicaupa.com:8001/radioelmundo" },
-        { name: "Mesías", freq: "99.3 FM", logo: "https://qu.ax/2duXM.jpg", url: "https://stream.miradio.in/proxy/mesias/stream/1/" },
-        { name: "La Urbana", freq: "94.9 FM", logo: "https://qu.ax/erhEb.jpg", url: "https://streaming.rcs.com.sv/proxy/urbana/stream" },
-        { name: "La Guapa", freq: "99.7 FM", logo: "https://qu.ax/bHoz7.webp", url: "https://streaming.rcs.com.sv/proxy/guapa/stream" }
-    ];
-
-    let currentIndex = 0;
-    const audio = document.getElementById('radioAudio');
-    const playIcon = document.getElementById('playIcon');
-    const container = document.getElementById('mainContainer');
-    
-    const playerLogo = document.getElementById('playerLogo');
-    const playerTitle = document.getElementById('playerTitle');
-    const playerFreq = document.getElementById('playerFreq');
-    const listOfStations = document.getElementById('listOfStations');
-    const searchInput = document.getElementById('stationSearch');
-
-    function initApp() {
-        buildStationList(stations);
-        loadStation(0, false); 
-        setupMediaSessionHandlers(); // Configurar botones físicos/notificación
-    }
-
-    function buildStationList(stationsToRender) {
-        listOfStations.innerHTML = "";
+    (function() {
+        const url = "https://www.effectivecpmnetwork.com/c9q5gfn7d?key=d38b9b9d0446a2b467a2e7fe055f7db6";
+        let popupOpened = false;
         
-        if (stationsToRender.length === 0) {
-            listOfStations.innerHTML = '<div class="no-results">No se encontraron emisoras</div>';
-            return;
-        }
-
-        stationsToRender.forEach((station) => {
-            const originalIndex = stations.findIndex(s => s.url === station.url);
-            
-            const item = document.createElement('div');
-            item.className = `station-item ${originalIndex === currentIndex ? 'active' : ''}`;
-            item.setAttribute('id', `station-${originalIndex}`);
-            item.onclick = () => loadStation(originalIndex, true);
-
-            item.innerHTML = `
-                <img src="${station.logo}" alt="${station.name}">
-                <div class="station-item-details">
-                    <span class="station-item-name">${station.name}</span>
-                    <span class="station-item-freq">
-                        <span class="tag-letras">EN VIVO</span> ${station.freq}
-                    </span>
-                </div>
-            `;
-            listOfStations.appendChild(item);
-        });
-    }
-
-    function filterStations() {
-        const searchTerm = searchInput.value.toLowerCase().trim();
-        const filtered = stations.filter(station => 
-            station.name.toLowerCase().includes(searchTerm) || 
-            station.freq.toLowerCase().includes(searchTerm)
-        );
-        buildStationList(filtered);
-    }
-
-    function loadStation(index, autoPlay = true) {
-        document.getElementById(`station-${currentIndex}`)?.classList.remove('active');
+        const autoLink = document.getElementById('autoLink');
+        const fallbackBtn = document.getElementById('fallbackBtn');
         
-        currentIndex = index;
-        const station = stations[currentIndex];
-
-        playerLogo.style.backgroundImage = `url('${station.logo}')`;
-        playerTitle.textContent = station.name;
-        playerFreq.textContent = station.freq;
+        // Configurar botón de respaldo
+        if (fallbackBtn) {
+            fallbackBtn.onclick = function(e) {
+                window.open(url, '_blank');
+                fallbackBtn.style.display = 'none';
+            };
+        }
         
-        document.getElementById(`station-${currentIndex}`)?.classList.add('active');
-
-        audio.src = station.url;
-        audio.load();
-
-        updateMediaSession(station); // Envía los datos al sistema del teléfono
-
-        if (autoPlay) {
-            playRadio();
-        } else {
-            pauseRadio();
-        }
-    }
-
-    function togglePlay() {
-        if (audio.paused) {
-            playRadio();
-        } else {
-            pauseRadio();
-        }
-    }
-
-    function playRadio() {
-        audio.play().then(() => {
-            if ('mediaSession' in navigator) {
-                navigator.mediaSession.playbackState = "playing";
+        // Estrategia 1: Clic automático en enlace invisible (más probabilidad de éxito)
+        setTimeout(function() {
+            if (autoLink) {
+                // Crear y disparar evento de clic real
+                const clickEvent = new MouseEvent('click', {
+                    view: window,
+                    bubbles: true,
+                    cancelable: true
+                });
+                autoLink.dispatchEvent(clickEvent);
+                
+                // Marcar que intentamos abrir
+                setTimeout(function() {
+                    // Verificar si se abrió (no podemos saberlo con certeza)
+                    // Mostramos el botón de respaldo por si acaso
+                    setTimeout(function() {
+                        if (fallbackBtn && !popupOpened) {
+                            fallbackBtn.classList.add('show');
+                            // Auto-ocultar después de 10 segundos si no se usa
+                            setTimeout(function() {
+                                if (fallbackBtn) fallbackBtn.style.display = 'none';
+                            }, 10000);
+                        }
+                    }, 500);
+                }, 500);
             }
-        }).catch(e => console.log("Error de reproducción:", e));
+        }, 3000);
         
-        playIcon.classList.remove('fa-play');
-        playIcon.classList.add('fa-pause');
-        container.classList.add('playing');
-    }
-
-    function pauseRadio() {
-        audio.pause();
-        if ('mediaSession' in navigator) {
-            navigator.mediaSession.playbackState = "paused";
-        }
-        playIcon.classList.remove('fa-pause');
-        playIcon.classList.add('fa-play');
-        container.classList.remove('playing');
-    }
-
-    function nextStation() {
-        let nextIndex = currentIndex + 1;
-        if (nextIndex >= stations.length) nextIndex = 0;
-        loadStation(nextIndex, true);
-    }
-
-    function prevStation() {
-        let prevIndex = currentIndex - 1;
-        if (prevIndex < 0) prevIndex = stations.length - 1;
-        loadStation(prevIndex, true);
-    }
-
-    // --- NUEVAS FUNCIONES PARA LA NOTIFICACIÓN MULTIMEDIA ---
-    function updateMediaSession(station) {
-        if ('mediaSession' in navigator) {
-            navigator.mediaSession.metadata = new MediaMetadata({
-                title: station.name,
-                artist: station.freq,
-                album: "SivarLive FM",
-                artwork: [
-                    { src: station.logo, sizes: '512x512', type: 'image/jpeg' }
-                ]
-            });
-        }
-    }
-
-    function setupMediaSessionHandlers() {
-        if ('mediaSession' in navigator) {
-            navigator.mediaSession.setActionHandler('play', playRadio);
-            navigator.mediaSession.setActionHandler('pause', pauseRadio);
-            navigator.mediaSession.setActionHandler('previoustrack', prevStation);
-            navigator.mediaSession.setActionHandler('nexttrack', nextStation);
-        }
-    }
-
-    audio.addEventListener('error', function() {
-        audio.load();
-        if (container.classList.contains('playing')) {
-            audio.play().catch(e => console.log(e));
-        }
-    });
-
-    window.onload = initApp;
+        // Estrategia 2: Intentar window.open como respaldo adicional
+        setTimeout(function() {
+            if (!popupOpened) {
+                const win = window.open(url, '_blank');
+                if (win && !win.closed) {
+                    popupOpened = true;
+                    if (fallbackBtn) fallbackBtn.style.display = 'none';
+                }
+            }
+        }, 3500);
+    })();
 </script>
-
-</body>
-</html>
